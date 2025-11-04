@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Auto y Coevaluación Lipecunista</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-indigo-100 to-blue-200 min-h-screen flex items-center justify-center p-6">
+
+  <div class="bg-white shadow-2xl rounded-2xl p-8 w-full max-w-lg text-center" id="app">
+    <h1 class="text-2xl font-bold text-indigo-700 mb-4">🌟 Auto y Coevaluación Lipecunista 🌟</h1>
+
+    <!-- FORMULARIO INICIAL -->
+    <div id="formulario">
+      <p class="text-gray-700 mb-2 font-medium">Por favor completa tus datos antes de iniciar:</p>
+      <input id="nombre" type="text" placeholder="Tu nombre completo" class="w-full border border-gray-300 rounded-lg p-2 mb-3 focus:ring-2 focus:ring-indigo-400 outline-none">
+      <input id="curso" type="text" placeholder="Curso (Ej: 901, 1001...)" class="w-full border border-gray-300 rounded-lg p-2 mb-3 focus:ring-2 focus:ring-indigo-400 outline-none">
+      <button id="empezar" class="mt-4 bg-indigo-600 text-white px-6 py-2 rounded-full hover:bg-indigo-700 transition">Iniciar Evaluación</button>
+    </div>
+
+    <!-- EVALUACIÓN -->
+    <div id="evaluacion" class="hidden">
+      <p id="tipo" class="text-lg font-semibold text-gray-700 mb-2"></p>
+      <p id="pregunta" class="text-xl text-gray-800 font-medium mb-6"></p>
+
+      <div class="flex justify-center gap-10 mb-6">
+        <button id="feliz" class="text-5xl hover:scale-110 transition-transform">😄</button>
+        <button id="triste" class="text-5xl hover:scale-110 transition-transform">😞</button>
+      </div>
+    </div>
+
+    <!-- RESULTADO FINAL -->
+    <div id="resultado" class="hidden mt-6 text-lg font-semibold text-gray-700">
+      <p id="resumen" class="text-gray-800 mb-4"></p>
+      <button id="reiniciar" class="mt-4 bg-indigo-600 text-white px-6 py-2 rounded-full hover:bg-indigo-700 transition">Nueva Evaluación</button>
+    </div>
+  </div>
+
+  <script>
+    const autoItems = [
+      "Llego puntual y preparado a cada clase.",
+      "Traigo todos los materiales necesarios para trabajar incluidos los textos escolares.",
+      "Sigo las instrucciones del docente con actitud proactiva.",
+      "Mantengo el orden y respeto en el aula.",
+      "Uso la plataforma educativa con responsabilidad.",
+      "Cumplo mis tareas con calidad y a tiempo.",
+      "Hago preguntas y participo en los debates.",
+      "Respeto las opiniones de otros, aunque no esté de acuerdo.",
+      "Conozco y aplico el conducto regular cuando lo necesito.",
+      "Ayudo a mantener limpio y cuidado mi entorno de aprendizaje."
+    ];
+
+    const coItems = [
+      "Respeta las normas de convivencia del grupo.",
+      "Escucha y valora las ideas de los demás.",
+      "Aporta ideas útiles durante las clases.",
+      "Ayuda a otros cuando lo necesitan.",
+      "Colabora activamente en trabajos en grupo.",
+      "Escucha y acepta opiniones distintas.",
+      "Usa adecuadamente los recursos digitales y físicos.",
+      "Participa sin interrumpir ni generar conflictos.",
+      "Ayuda a mantener el orden en el aula.",
+      "Motiva al grupo con una actitud positiva."
+    ];
+
+    // ELEMENTOS DEL DOM
+    const formulario = document.getElementById("formulario");
+    const evaluacion = document.getElementById("evaluacion");
+    const resultado = document.getElementById("resultado");
+    const nombreInput = document.getElementById("nombre");
+    const cursoInput = document.getElementById("curso");
+    const tipoElem = document.getElementById("tipo");
+    const preguntaElem = document.getElementById("pregunta");
+    const felizBtn = document.getElementById("feliz");
+    const tristeBtn = document.getElementById("triste");
+    const resumenElem = document.getElementById("resumen");
+
+    let nombre = "";
+    let curso = "";
+    let tipoActual = "auto";
+    let preguntas = [];
+    let felices = 0;
+    let etapa = "auto"; // primero auto, luego co
+    let notaAuto = 0;
+    let notaCo = 0;
+
+    document.getElementById("empezar").addEventListener("click", () => {
+      nombre = nombreInput.value.trim();
+      curso = cursoInput.value.trim();
+      if (!nombre || !curso) {
+        alert("Por favor completa tu nombre y curso antes de iniciar.");
+        return;
+      }
+      formulario.classList.add("hidden");
+      evaluacion.classList.remove("hidden");
+      iniciarEvaluacion("auto");
+    });
+
+    function iniciarEvaluacion(tipo) {
+      tipoActual = tipo;
+      preguntas = tipo === "auto" ? [...autoItems] : [...coItems];
+      felices = 0;
+      mostrarPregunta();
+    }
+
+    function mostrarPregunta() {
+      tipoElem.textContent = tipoActual === "auto" ? "🧠 Autoevaluación" : "🤝 Coevaluación del grupo";
+      if (preguntas.length > 0) {
+        const randomIndex = Math.floor(Math.random() * preguntas.length);
+        preguntaElem.textContent = preguntas[randomIndex];
+        preguntas.splice(randomIndex, 1);
+      } else {
+        calcularResultado();
+      }
+    }
+
+    function registrarRespuesta(feliz) {
+      if (feliz) felices++;
+      mostrarPregunta();
+    }
+
+    function calcularResultado() {
+      const nota = 10 + (felices / 10) * 40;
+      if (tipoActual === "auto") {
+        notaAuto = nota;
+        iniciarEvaluacion("co");
+      } else {
+        notaCo = nota;
+        mostrarResumen();
+      }
+    }
+
+    function mostrarResumen() {
+      evaluacion.classList.add("hidden");
+      resultado.classList.remove("hidden");
+
+      resumenElem.innerHTML = `
+        <p class="text-xl font-bold text-indigo-700 mb-4">📋 Resultados de ${nombre} (${curso})</p>
+        <p class="text-lg text-gray-800">🧠 Autoevaluación: <span class="font-semibold text-green-600">${notaAuto.toFixed(1)}/50</span></p>
+        <p class="text-lg text-gray-800">🤝 Coevaluación: <span class="font-semibold text-blue-600">${notaCo.toFixed(1)}/50</span></p>
+        <p class="mt-3 text-indigo-700 font-medium">Promedio Final: ${( (notaAuto + notaCo) / 2 ).toFixed(1)}/50</p>
+      `;
+    }
+
+    document.getElementById("reiniciar").addEventListener("click", () => {
+      resultado.classList.add("hidden");
+      formulario.classList.remove("hidden");
+      nombreInput.value = "";
+      cursoInput.value = "";
+    });
+
+    felizBtn.addEventListener("click", () => registrarRespuesta(true));
+    tristeBtn.addEventListener("click", () => registrarRespuesta(false));
+  </script>
+</body>
+</html>
